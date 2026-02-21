@@ -174,13 +174,13 @@ class ConfidenceModule(nn.Module):
 
         s_inputs = self.s_inputs_norm(s_inputs)
         if not self.no_update_s:
-            s = self.s_norm(s)
+            s[:] = self.s_norm(s)
 
         if self.add_s_input_to_s:
-            s = s + self.s_input_to_s(s_inputs)
+            s += self.s_input_to_s(s_inputs)
 
-        #z = self.z_norm(z)
-        #z = self.z_norm(z).to(z.dtype)
+        #z[:] = self.z_norm(z)
+        #z[:] = self.z_norm(z).to(z.dtype)
         #Probably unneccessary - above line keeps bfloat16 (is this duplicated by scope?)
         l = self.z_norm(z)
         z.copy_(l)
@@ -188,43 +188,35 @@ class ConfidenceModule(nn.Module):
 
         if self.add_z_input_to_z:
             #relative_position_encoding = self.rel_pos(feats)
-            #z = z + relative_position_encoding
-            #z = z + self.token_bonds(feats["token_bonds"].float())
+            #z[:] = z + relative_position_encoding
+            #z[:] = z + self.token_bonds(feats["token_bonds"].float())
             feats['contact_conditioning'] = feats['contact_conditioning'].cuda()
             feats['contact_threshold'] = feats['contact_threshold'].cuda()
             z += self.rel_pos(feats)
             z += self.token_bonds(feats["token_bonds"].cuda().float())
             if self.bond_type_feature:
-                #z = z + self.token_bonds_type(feats["type_bonds"].long())
+                #z[:] = z + self.token_bonds_type(feats["type_bonds"].long())
                 z += self.token_bonds_type(feats["type_bonds"].cuda().long())
-            #z = z + self.contact_conditioning(feats)
+            #z[:] = z + self.contact_conditioning(feats)
             z += self.contact_conditioning(feats)
             feats['contact_conditioning'] = feats['contact_conditioning'].cpu()
             feats['contact_threshold'] = feats['contact_threshold'].cpu()
-
-        s = s.repeat_interleave(multiplicity, 0)
+        s[:] = s.repeat_interleave(multiplicity, 0)
 
         #z = (
         #    z
         #    + self.s_to_z(s_inputs)[:, :, None, :]
         #    + self.s_to_z_transpose(s_inputs)[:, None, :, :]
         #)
-        #When in place this has to be split so the inner op is in fp32
-        z += self.s_to_z(s_inputs)[:, :, None, :]
-        z += self.s_to_z_transpose(s_inputs)[:, None, :, :]
-        
-        if self.add_s_to_z_prod:
-            #z = z + self.s_to_z_prod_out(
-            z += self.s_to_z_prod_out(
+        #When in place this has to be split so the inner op is in fp32            z += self.s_to_z_prod_out(
                 self.s_to_z_prod_in1(s_inputs)[:, :, None, :]
                 * self.s_to_z_prod_in2(s_inputs)[:, None, :, :]
             )
 
-        #z = z.repeat_interleave(multiplicity, 0)
+        #z[:] = z.repeat_interleave(multiplicity, 0)
         l = z.repeat_interleave(multiplicity, 0)
         z.copy_(l)
-        del l
-        s_inputs = s_inputs.repeat_interleave(multiplicity, 0)
+        del l        s_inputs = s_inputs.repeat_interleave(multiplicity, 0)
 
         token_to_rep_atom = feats["token_to_rep_atom"].cuda()
         token_to_rep_atom = token_to_rep_atom.repeat_interleave(multiplicity, 0)
@@ -243,7 +235,6 @@ class ConfidenceModule(nn.Module):
         #z = z + distogram
         z += distogram
         del distogram
-
         mask = feats["token_pad_mask"].repeat_interleave(multiplicity, 0)
         pair_mask = mask[:, :, None] * mask[:, None, :]
 
@@ -256,12 +247,8 @@ class ConfidenceModule(nn.Module):
             chunk_size_transition_z=chunk_size_transition_z, 
             chunk_size_tri_attn=chunk_size_tri_attn,
             triangle_mult_gate_nchunks=triangle_mult_gate_nchunks,
-            chunk_size_threshold=chunk_size_threshold
-        )
-
+            chunk_size_threshold=chunk_size_threshold        )
         # AF3 has residual connections, we remove them
-        s = s_t
-        z = z_t
 
         out_dict = {}
 

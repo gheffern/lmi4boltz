@@ -469,9 +469,8 @@ class Boltz2(LightningModule):
                             torch.clear_autocast_cache()
 
                         # Apply recycling - Is z_init or z correct here?
-                        s = s_init + self.s_recycle(self.s_norm(s))
-                        z = z_init.cuda() + self.z_recycle(self.z_norm(z))
-
+                        s[:] = s_init + self.s_recycle(self.s_norm(s))
+                        z[:] = z_init.cuda() + self.z_recycle(self.z_norm(z))
                         # Compute pairwise stack
                         if self.use_templates:
                             if self.is_template_compiled and not self.training:
@@ -481,8 +480,7 @@ class Boltz2(LightningModule):
 
                             #z = z + template_module(
                             z += template_module(
-                                z, feats, pair_mask, use_trifast=self.use_trifast
-                            )
+                                z, feats, pair_mask, use_trifast=self.use_trifast                            )
 
                         if self.is_msa_compiled and not self.training:
                             msa_module = self.msa_module._orig_mod  # noqa: SLF001
@@ -505,8 +503,7 @@ class Boltz2(LightningModule):
                             chunk_size_outer_product=chunk_size_outer_product, 
                             chunk_size_tri_attn=chunk_size_tri_attn,
                             triangle_mult_gate_nchunks=triangle_mult_gate_nchunks,
-                            chunk_size_threshold=chunk_size_threshold
-                        )
+                            chunk_size_threshold=chunk_size_threshold                        )
                         z += z_orig.cuda()
 
                         # Revert to uncompiled version for validation
@@ -515,7 +512,7 @@ class Boltz2(LightningModule):
                         else:
                             pairformer_module = self.pairformer_module
 
-                        s, z = pairformer_module(
+                        s[:], z[:] = pairformer_module(
                             s,
                             z,
                             mask=mask,
