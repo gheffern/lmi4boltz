@@ -208,7 +208,8 @@ class ConfidenceModule(nn.Module):
         #    + self.s_to_z(s_inputs)[:, :, None, :]
         #    + self.s_to_z_transpose(s_inputs)[:, None, :, :]
         #)
-        #When in place this has to be split so the inner op is in fp32            z += self.s_to_z_prod_out(
+        #When in place this has to be split so the inner op is in fp32
+            z += self.s_to_z_prod_out(
                 self.s_to_z_prod_in1(s_inputs)[:, :, None, :]
                 * self.s_to_z_prod_in2(s_inputs)[:, None, :, :]
             )
@@ -216,7 +217,8 @@ class ConfidenceModule(nn.Module):
         #z[:] = z.repeat_interleave(multiplicity, 0)
         l = z.repeat_interleave(multiplicity, 0)
         z.copy_(l)
-        del l        s_inputs = s_inputs.repeat_interleave(multiplicity, 0)
+        del l
+        s_inputs = s_inputs.repeat_interleave(multiplicity, 0)
 
         token_to_rep_atom = feats["token_to_rep_atom"].cuda()
         token_to_rep_atom = token_to_rep_atom.repeat_interleave(multiplicity, 0)
@@ -247,7 +249,8 @@ class ConfidenceModule(nn.Module):
             chunk_size_transition_z=chunk_size_transition_z, 
             chunk_size_tri_attn=chunk_size_tri_attn,
             triangle_mult_gate_nchunks=triangle_mult_gate_nchunks,
-            chunk_size_threshold=chunk_size_threshold        )
+            chunk_size_threshold=chunk_size_threshold
+        )
         # AF3 has residual connections, we remove them
 
         out_dict = {}

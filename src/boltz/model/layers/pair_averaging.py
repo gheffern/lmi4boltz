@@ -73,7 +73,8 @@ class PairWeightedAveraging(nn.Module):
 
         if chunk_heads and not self.training:
             # Compute heads sequentially
-            #o_chunks = []                v = v.reshape(*v.shape[:3], 1, self.c_h)
+            #o_chunks = []
+                v = v.reshape(*v.shape[:3], 1, self.c_h)
                 v = v.permute(0, 3, 1, 2, 4)
 
                 sliced_weight_proj_z = self.proj_z.weight[head_idx : (head_idx + 1), :]
@@ -115,7 +116,8 @@ class PairWeightedAveraging(nn.Module):
                 else:
                     #o_out += o_chunks @ sliced_weight_proj_o.T
                     o_out += o @ sliced_weight_proj_o.T
-                del sliced_weight_proj_o            return o_out
+                del sliced_weight_proj_o
+            return o_out
         else:
             # Project input tensors
             v: Tensor = self.proj_m(m_norm)

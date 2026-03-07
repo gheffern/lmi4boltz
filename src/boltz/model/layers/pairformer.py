@@ -86,7 +86,8 @@ class PairformerLayer(nn.Module):
         #dropout = get_dropout_mask(self.dropout, z, self.training)
         #z = z + dropout * self.tri_att_start(
         get_dropout_mask(self.dropout, z, self.training)
-        z += self.tri_att_start(            z,
+        z += self.tri_att_start(
+            z,
             mask=pair_mask,
             chunk_size=chunk_size_tri_attn,
             use_trifast=use_trifast,
@@ -95,7 +96,8 @@ class PairformerLayer(nn.Module):
         #dropout = get_dropout_mask(self.dropout, z, self.training, columnwise=True)
         #z = z + dropout * self.tri_att_end(
         get_dropout_mask(self.dropout, z, self.training, columnwise=True)
-        z += self.tri_att_end(            z,
+        z += self.tri_att_end(
+            z,
             mask=pair_mask,
             chunk_size=chunk_size_tri_attn,
             use_trifast=use_trifast,
@@ -216,7 +218,8 @@ class PairformerModule(nn.Module):
                     chunk_size_transition_z,
                     chunk_size_tri_attn,
                     triangle_mult_gate_nchunks, 
-                    use_trifast=use_trifast                )
+                    use_trifast=use_trifast
+                )
         return s, z
 
 
@@ -271,7 +274,8 @@ class PairformerNoSeqLayer(nn.Module):
         #dropout = get_dropout_mask(self.dropout, z, self.training)
         #z = z + dropout * self.tri_att_start(
         get_dropout_mask(self.dropout, z, self.training)
-        z += self.tri_att_start(            z,
+        z += self.tri_att_start(
+            z,
             mask=pair_mask,
             chunk_size=chunk_size_tri_attn,
             use_trifast=use_trifast,
@@ -280,14 +284,16 @@ class PairformerNoSeqLayer(nn.Module):
         #dropout = get_dropout_mask(self.dropout, z, self.training, columnwise=True)
         #z = z + dropout * self.tri_att_end(
         get_dropout_mask(self.dropout, z, self.training, columnwise=True)
-        z += self.tri_att_end(            z,
+        z += self.tri_att_end(
+            z,
             mask=pair_mask,
             chunk_size=chunk_size_tri_attn,
             use_trifast=use_trifast,
         )
 
         #z = z + self.transition_z(z)
-        z += self.transition_z(z, chunk_size_transition_z)        return z
+        z += self.transition_z(z, chunk_size_transition_z)
+        return z
 
 
 class PairformerNoSeqModule(nn.Module):

@@ -781,7 +781,8 @@ class MSALayer(nn.Module):
         # Compute pairwise stack
         z[:] = self.pairformer_layer(
             z, token_mask, chunk_size_transition_z, 
-            chunk_size_tri_attn, triangle_mult_gate_nchunks, use_trifast=use_trifast        )
+            chunk_size_tri_attn, triangle_mult_gate_nchunks, use_trifast=use_trifast
+        )
 
         return z, m
 
