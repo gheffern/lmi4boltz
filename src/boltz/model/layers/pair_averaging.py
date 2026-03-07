@@ -117,7 +117,7 @@ class PairWeightedAveraging(nn.Module):
                     #o_out += o_chunks @ sliced_weight_proj_o.T
                     o_out += o @ sliced_weight_proj_o.T
                 del sliced_weight_proj_o
-            return o_out
+                return o_out
         else:
             # Project input tensors
             v: Tensor = self.proj_m(m_norm)

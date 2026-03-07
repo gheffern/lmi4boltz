@@ -209,7 +209,7 @@ class ConfidenceModule(nn.Module):
         #    + self.s_to_z_transpose(s_inputs)[:, None, :, :]
         #)
         #When in place this has to be split so the inner op is in fp32
-            z += self.s_to_z_prod_out(
+        z += self.s_to_z_prod_out(
                 self.s_to_z_prod_in1(s_inputs)[:, :, None, :]
                 * self.s_to_z_prod_in2(s_inputs)[:, None, :, :]
             )
