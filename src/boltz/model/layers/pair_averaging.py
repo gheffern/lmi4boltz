@@ -48,7 +48,7 @@ class PairWeightedAveraging(nn.Module):
         init.final_init_(self.proj_o.weight)
 
     def forward(
-        self, m: Tensor, z: Tensor, mask: Tensor, chunk_heads: False = bool
+        self, m: Tensor, z: Tensor, mask: Tensor, chunk_heads: bool = False
     ) -> Tensor:
         """Forward pass.
 
@@ -73,7 +73,17 @@ class PairWeightedAveraging(nn.Module):
 
         if chunk_heads and not self.training:
             # Compute heads sequentially
-            #o_chunks = []
+            for head_idx in range(self.num_heads):
+                
+                # 1. We need to slice the weights for the m projection
+                sliced_weight_proj_m = self.proj_m.weight[
+                    head_idx * self.c_h : (head_idx + 1) * self.c_h, :
+                ]
+                
+                # 2. Project input tensors (This defines v!)
+                v: Tensor = m_norm @ sliced_weight_proj_m.T
+                del sliced_weight_proj_m
+                
                 v = v.reshape(*v.shape[:3], 1, self.c_h)
                 v = v.permute(0, 3, 1, 2, 4)
 
@@ -83,7 +93,6 @@ class PairWeightedAveraging(nn.Module):
                 b: Tensor = z_norm @ sliced_weight_proj_z.T
                 del sliced_weight_proj_z
                 b = b.permute(0, 3, 1, 2)
-                #b = b + (1 - mask[:, None]) * -self.inf
                 b += (1 - mask[:, None]) * -self.inf
                 w = torch.softmax(b, dim=-1)
                 del b
@@ -103,21 +112,21 @@ class PairWeightedAveraging(nn.Module):
                 del v
                 o = o.permute(0, 2, 3, 1, 4)
                 o = o.reshape(*o.shape[:3], 1 * self.c_h)
-                #o_chunks = g * o
+                
                 o *= g
                 del g
 
                 sliced_weight_proj_o = self.proj_o.weight[
                     :, head_idx * self.c_h : (head_idx + 1) * self.c_h
                 ]
+                
                 if head_idx == 0:
-                    #o_out = o_chunks @ sliced_weight_proj_o.T
                     o_out = o @ sliced_weight_proj_o.T
                 else:
-                    #o_out += o_chunks @ sliced_weight_proj_o.T
                     o_out += o @ sliced_weight_proj_o.T
                 del sliced_weight_proj_o
-                return o_out
+                
+            return o_out
         else:
             # Project input tensors
             v: Tensor = self.proj_m(m_norm)
